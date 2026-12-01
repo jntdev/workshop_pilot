@@ -360,6 +360,10 @@ Route::middleware(['auth'])->group(function () {
         return Inertia::render('Atelier/Agenda/Index');
     })->name('atelier.agenda.index');
 
+    Route::get('/atelier/tailles-pneus', function () {
+        return Inertia::render('Atelier/TyreSizes/Index');
+    })->name('atelier.tyre-sizes.index');
+
     Route::delete('/atelier/devis/{quote}', function (\App\Models\Quote $quote) {
         if (! $quote->canDelete()) {
             return redirect()->route('atelier.index')
