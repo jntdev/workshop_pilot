@@ -161,6 +161,12 @@ export default function AtelierIndex({
                     >
                         Agenda
                     </Link>
+                    <Link
+                        href="/atelier/tailles-pneus"
+                        className="atelier-index__btn atelier-index__btn--secondary"
+                    >
+                        Tailles pneus
+                    </Link>
                     <button
                         type="button"
                         className={`atelier-index__btn ${planningMode ? 'atelier-index__btn--primary' : 'atelier-index__btn--secondary'}`}
