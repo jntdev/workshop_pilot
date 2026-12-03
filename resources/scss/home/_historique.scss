@@ -1,0 +1,313 @@
+@use '../base/colors' as *;
+@use '../base/typos' as *;
+@use '../base/rules' as *;
+
+// Onglet « Pilotage » du tableau de bord : historique 2024-2026 et projection de trésorerie jusqu'à décembre 2027
+
+$histo-ex2: #9bbbe6; // 2e exercice (2025-2026)
+$histo-ex3: #2a78d6; // exercice en cours (2026-2027)
+$histo-presta: #2a78d6; // prestations : location et atelier
+$histo-mat: $color-planning-orange; // matériel : vélos, pièces, accessoires
+$histo-up: #1f7a4a;
+
+.histo {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xl;
+
+  &__title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+    color: $color-neutral-dark;
+    margin: 0 0 $spacing-xs;
+  }
+
+  &__lead {
+    margin: 0;
+    max-width: 78ch;
+    font-size: $font-size-base;
+    line-height: $line-height-relaxed;
+    color: $color-neutral-dark;
+
+    b { font-weight: $font-weight-semibold; white-space: nowrap; }
+  }
+
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap: $spacing-md;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+    min-width: 0;
+  }
+
+  &__h3 {
+    margin: 0;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-neutral-dark;
+  }
+
+  &__eyebrow {
+    margin: 0;
+    font-size: $font-size-xs;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $color-neutral-medium;
+  }
+
+  &__note {
+    margin: 0;
+    max-width: 80ch;
+    font-size: $font-size-sm;
+    color: $color-neutral-medium;
+    line-height: $line-height-normal;
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-md;
+    font-size: $font-size-sm;
+    color: $color-neutral-medium;
+  }
+
+  &__swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 2px;
+    vertical-align: -1px;
+
+    &--ex2 { background: $histo-ex2; }
+    &--ex3 { background: $histo-ex3; }
+    &--presta { background: $histo-presta; }
+    &--mat { background: $histo-mat; }
+    &--dash { width: 16px; height: 0; border-top: 2px dashed $histo-ex3; border-radius: 0; vertical-align: 3px; }
+  }
+
+  &__two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: $spacing-xl;
+  }
+
+  &__table-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+    overflow-x: auto;
+  }
+
+  &__proj {
+    padding-top: $spacing-lg;
+    border-top: 1px solid $color-border-light;
+    gap: $spacing-md;
+  }
+
+  &__details {
+    font-size: $font-size-sm;
+    color: $color-neutral-medium;
+
+    summary { cursor: pointer; color: $color-neutral-dark; font-weight: $font-weight-medium; }
+    ul { margin: $spacing-sm 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 90ch; }
+  }
+}
+
+.histo-card {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+  padding: $spacing-md $spacing-lg;
+  background: $color-bg-white;
+  border: 1px solid $color-border-light;
+  border-radius: $radius-lg;
+  min-width: 0;
+
+  &__label {
+    margin: 0;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-neutral-dark;
+  }
+
+  dl { margin: 0; display: flex; flex-direction: column; gap: $spacing-sm; }
+
+  &__step {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: $spacing-sm;
+    padding-top: $spacing-sm;
+    border-top: 1px solid $color-border-light;
+
+    &:first-child { padding-top: 0; border-top: 0; }
+
+    dt { display: flex; flex-direction: column; font-size: $font-size-sm; color: $color-neutral-dark; min-width: 0; }
+    dt span { font-size: $font-size-xs; color: $color-neutral-medium; }
+    dd { margin: 0; display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-variant-numeric: tabular-nums; }
+    dd b { font-size: $font-size-lg; font-weight: $font-weight-semibold; color: $color-neutral-dark; white-space: nowrap; }
+    dd small { font-size: $font-size-xs; color: $color-neutral-medium; white-space: nowrap; }
+  }
+
+  &__up { color: $histo-up !important; font-weight: $font-weight-semibold; }
+
+  &__sub {
+    margin: 0;
+    font-size: $font-size-xs;
+    color: $color-neutral-medium;
+    line-height: $line-height-normal;
+  }
+}
+
+.histo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-sm;
+  font-variant-numeric: tabular-nums;
+
+  th, td {
+    padding: 6px 10px;
+    text-align: right;
+    border-bottom: 1px solid $color-border-light;
+    vertical-align: top;
+  }
+
+  td:not(:first-child) { white-space: nowrap; }
+
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  thead th { font-size: $font-size-xs; font-weight: $font-weight-semibold; color: $color-neutral-medium; }
+
+  &__total td { font-weight: $font-weight-semibold; color: $color-neutral-dark; }
+  &__sous td { font-size: $font-size-xs; color: $color-neutral-medium; }
+  &__sous td:first-child { padding-left: $spacing-md; }
+  td#{&}__neg, &__total td#{&}__neg { color: $color-danger-red; }
+
+  &--proj td:last-child, &--proj th:last-child { font-weight: $font-weight-semibold; }
+}
+
+.histo-reglages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: $spacing-md;
+  padding: $spacing-md;
+  background: $color-bg-light;
+  border: 1px solid $color-border-light;
+  border-radius: $radius-lg;
+
+  &__champ {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: $font-size-xs;
+    color: $color-neutral-medium;
+    min-width: 0;
+  }
+
+  &__saisie {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: $font-size-sm;
+    color: $color-neutral-dark;
+
+    input, select {
+      width: 7.5em;
+      max-width: 100%;
+      padding: 5px 8px;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      background: $color-bg-white;
+      border: 1px solid $color-border-medium;
+      border-radius: $radius-md;
+    }
+
+    select { width: auto; }
+  }
+
+  &__actions { display: flex; align-items: flex-end; }
+
+  &__reset {
+    padding: $spacing-sm $spacing-md;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-primary-blue;
+    background: $color-bg-white;
+    border: 1px solid $color-border-medium;
+    border-radius: $radius-md;
+    cursor: pointer;
+
+    &:hover { background: $color-bg-light; }
+  }
+}
+
+.histo-chart {
+  position: relative;
+
+  svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+
+  &__grid { stroke: $color-border-light; stroke-width: 1; }
+  &__zero { stroke: $color-neutral-medium; stroke-width: 1.3; }
+  &__guide { stroke: $color-neutral-medium; stroke-width: 1; stroke-dasharray: 3 3; }
+  &__axis { fill: $color-neutral-medium; font-size: 11.5px; }
+
+  &__bar {
+    &--ex2 { fill: $histo-ex2; }
+    &--ex3 { fill: $histo-ex3; }
+    &--presta { fill: $histo-presta; }
+    &--mat { fill: $histo-mat; }
+    &--clair { fill-opacity: 0.45; }
+  }
+
+  &__line {
+    fill: none;
+    stroke: $histo-ex3;
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+
+    &--proj { stroke-dasharray: 6 4; }
+  }
+
+  &__dot {
+    fill: $histo-ex3;
+    stroke: $color-bg-white;
+    stroke-width: 1.5;
+
+    &--proj { fill: $color-bg-white; stroke: $histo-ex3; }
+  }
+
+  &__label {
+    font-size: 12px;
+    font-weight: $font-weight-semibold;
+    fill: $color-neutral-dark;
+    paint-order: stroke;
+    stroke: $color-bg-white;
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+  }
+
+  &__hit { fill: transparent; cursor: crosshair; }
+
+  &__tip {
+    position: absolute;
+    top: 6px;
+    max-width: 250px;
+    padding: $spacing-sm;
+    font-size: $font-size-sm;
+    background: $color-bg-white;
+    border: 1px solid $color-border-light;
+    border-radius: $radius-md;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+
+    strong { display: block; margin-bottom: 2px; }
+  }
+}
