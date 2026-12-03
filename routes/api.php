@@ -60,6 +60,9 @@ Route::prefix('ai')->middleware('ai.token')->group(function () {
     Route::get('/quotes/{quote}', [AiQuoteController::class, 'show']);
     Route::get('/quotes/{quote}/tasks', [AiQuoteController::class, 'tasks']);
     Route::patch('/quotes/{quote}/status', [AiQuoteController::class, 'updateStatus']);
+    // Lignes d'un devis : ajout et modification (pas de suppression), tarifs et totaux recalculés côté serveur
+    Route::post('/quotes/{quote}/lines', [AiQuoteController::class, 'storeLines']);
+    Route::patch('/quotes/{quote}/lines/{line}', [AiQuoteController::class, 'updateLine'])->scopeBindings();
     Route::get('/quotes/{quote}/comments', [QuoteCommentController::class, 'index']);
     Route::post('/quotes/{quote}/comments', [QuoteCommentController::class, 'store']);
 
