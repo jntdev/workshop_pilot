@@ -7,14 +7,16 @@ import DailyPaymentsPanel from '@/Components/Dashboard/DailyPaymentsPanel';
 import WebsiteClicksPanel from '@/Components/Dashboard/WebsiteClicksPanel';
 import WebsiteVisitsPanel from '@/Components/Dashboard/WebsiteVisitsPanel';
 import PilotagePanel from '@/Components/Dashboard/PilotagePanel';
+import HistoriquePanel from '@/Components/Dashboard/HistoriquePanel';
 
-type DashboardTab = 'activite' | 'visites' | 'pilotage';
+type DashboardTab = 'activite' | 'visites' | 'pilotage' | 'ancienne-projection';
 
 const ACTIVE_TAB_STORAGE_KEY = 'dashboard.activeTab';
 const TABS: { key: DashboardTab; label: string }[] = [
     { key: 'activite', label: 'Activité' },
     { key: 'visites', label: 'Visites du site' },
     { key: 'pilotage', label: 'Pilotage' },
+    { key: 'ancienne-projection', label: 'Ancienne projection' },
 ];
 
 function getStoredActiveTab(): DashboardTab {
@@ -203,6 +205,8 @@ export default function Dashboard({ kpis, period, season_kpis, season, yearly_kp
                 </div>
 
                 {activeTab === 'pilotage' ? (
+                    <HistoriquePanel />
+                ) : activeTab === 'ancienne-projection' ? (
                     <PilotagePanel />
                 ) : activeTab === 'visites' ? (
                     <>
