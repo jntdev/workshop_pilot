@@ -311,3 +311,56 @@ $histo-up: #1f7a4a;
     strong { display: block; margin-bottom: 2px; }
   }
 }
+
+// Sous-onglets du Pilotage : Projection et Documentation
+.pilotage-onglets {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+
+  &__barre {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-xs;
+  }
+
+  &__onglet {
+    padding: 6px $spacing-md;
+    font-size: $font-size-sm;
+    color: $color-neutral-dark;
+    background: $color-bg-white;
+    border: 1px solid $color-border-light;
+    border-radius: 999px;
+    cursor: pointer;
+
+    &:hover { border-color: $histo-ex3; }
+
+    &--actif {
+      color: $color-bg-white;
+      background: $histo-ex3;
+      border-color: $histo-ex3;
+    }
+  }
+}
+
+// Sous-onglet Documentation : un texte qui se lit, pas plus large qu'une page
+.histo-doc {
+  max-width: 860px;
+
+  &__section { gap: $spacing-sm; }
+
+  &__liste {
+    margin: 0;
+    padding-left: 1.2em;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 78ch;
+    line-height: $line-height-relaxed;
+    color: $color-neutral-dark;
+
+    b { font-weight: $font-weight-semibold; }
+  }
+
+  a { color: $histo-ex3; }
+}
