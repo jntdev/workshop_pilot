@@ -414,13 +414,50 @@ export interface PaymentLine {
     note: string;
 }
 
+/** Un devis peut aussi être réglé par carte cadeau (pas un encaissement : l'argent est entré à la vente de la carte) */
+export type QuotePaymentMethod = PaymentMethod | 'carte_cadeau';
+
 export interface QuotePayment {
     id: number;
     quote_id: number;
     amount: number;
-    method: PaymentMethod;
+    method: QuotePaymentMethod;
+    gift_card_code: string | null;
     paid_at: string;
     note: string | null;
+}
+
+/** « don » : carte offerte par le magasin (association…), aucun encaissement */
+export type GiftCardPaymentMethod = PaymentMethod | 'don';
+
+export type GiftCardStatus = 'active' | 'epuisee' | 'expiree' | 'annulee';
+
+export interface GiftCardMovement {
+    id: number;
+    type: 'emission' | 'utilisation' | 'recredit' | 'annulation';
+    amount: number;
+    balance_after: number;
+    note: string | null;
+    quote: { id: number; reference: string } | null;
+    user: string | null;
+    created_at: string;
+}
+
+export interface GiftCard {
+    id: number;
+    code: string;
+    initial_amount: number;
+    balance: number;
+    status: GiftCardStatus;
+    client: { id: number; prenom: string; nom: string } | null;
+    buyer_name: string | null;
+    beneficiary_name: string | null;
+    payment_method: GiftCardPaymentMethod;
+    issued_at: string;
+    expires_at: string | null;
+    note: string | null;
+    cancelled_at: string | null;
+    movements?: GiftCardMovement[];
 }
 
 export interface BikeType {

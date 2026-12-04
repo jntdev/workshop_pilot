@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import type { PaymentMethod } from '@/types';
 
-type Source = 'atelier' | 'location' | 'caisse';
+type Source = 'atelier' | 'location' | 'caisse' | 'cartes_cadeaux';
 
 interface DayData {
     by_source: Record<Source, Record<PaymentMethod, number>>;
@@ -25,11 +25,12 @@ const SOURCES: { key: Source; label: string }[] = [
     { key: 'atelier', label: 'Atelier' },
     { key: 'location', label: 'Location' },
     { key: 'caisse', label: 'Caisse' },
+    { key: 'cartes_cadeaux', label: 'Cartes cadeaux' },
 ];
 
 const EMPTY_ROW: Record<PaymentMethod, number> = { cb: 0, liquide: 0, cheque: 0, virement: 0, autre: 0 };
 const EMPTY_DAY: DayData = {
-    by_source: { atelier: EMPTY_ROW, location: EMPTY_ROW, caisse: EMPTY_ROW },
+    by_source: { atelier: EMPTY_ROW, location: EMPTY_ROW, caisse: EMPTY_ROW, cartes_cadeaux: EMPTY_ROW },
     by_method: EMPTY_ROW,
     total: 0,
 };

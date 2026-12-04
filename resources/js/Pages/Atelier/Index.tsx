@@ -167,6 +167,12 @@ export default function AtelierIndex({
                     >
                         Tailles pneus
                     </Link>
+                    <Link
+                        href="/atelier/cartes-cadeaux"
+                        className="atelier-index__btn atelier-index__btn--secondary"
+                    >
+                        Générer une carte cadeau
+                    </Link>
                     <button
                         type="button"
                         className={`atelier-index__btn ${planningMode ? 'atelier-index__btn--primary' : 'atelier-index__btn--secondary'}`}

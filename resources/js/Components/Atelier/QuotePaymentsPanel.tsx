@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import type { QuotePayment, PaymentMethod } from '@/types';
+import type { QuotePayment, QuotePaymentMethod, GiftCard } from '@/types';
 
 interface Props {
     quoteId: number;
@@ -16,7 +16,8 @@ function formatCurrency(value: number): string {
 
 const emptyDraft = () => ({
     amount: '',
-    method: 'cb' as PaymentMethod,
+    method: 'cb' as QuotePaymentMethod,
+    gift_card_code: '',
     paid_at: new Date().toISOString().slice(0, 16),
     note: '',
 });
@@ -27,6 +28,8 @@ export default function QuotePaymentsPanel({ quoteId, totalTtc }: Props) {
     const [draft, setDraft] = useState(emptyDraft());
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [giftCard, setGiftCard] = useState<GiftCard | null>(null);
+    const [giftCardError, setGiftCardError] = useState<string | null>(null);
 
     const load = useCallback(async () => {
         setIsLoading(true);
@@ -39,6 +42,23 @@ export default function QuotePaymentsPanel({ quoteId, totalTtc }: Props) {
     useEffect(() => {
         load();
     }, [load]);
+
+    // Carte cadeau : solde affiché dès que le code est complet, montant proposé = le reste à payer dans la limite du solde
+    useEffect(() => {
+        setGiftCard(null);
+        setGiftCardError(null);
+        const code = draft.gift_card_code.trim();
+        if (draft.method !== 'carte_cadeau' || code.replace(/[^a-z0-9]/gi, '').length < 10) return;
+        const controller = new AbortController();
+        fetch(`/api/gift-cards/lookup?code=${encodeURIComponent(code)}`, { headers: { Accept: 'application/json' }, signal: controller.signal })
+            .then(async res => {
+                const data = await res.json().catch(() => null);
+                if (res.ok) setGiftCard(data);
+                else setGiftCardError(data?.message || 'Carte introuvable.');
+            })
+            .catch(() => {});
+        return () => controller.abort();
+    }, [draft.method, draft.gift_card_code]);
 
     const totalPaid = useMemo(() => payments.reduce((sum, p) => sum + p.amount, 0), [payments]);
     const remaining = totalTtc - totalPaid;
@@ -65,6 +85,7 @@ export default function QuotePaymentsPanel({ quoteId, totalTtc }: Props) {
             body: JSON.stringify({
                 amount,
                 method: draft.method,
+                gift_card_code: draft.method === 'carte_cadeau' ? draft.gift_card_code : null,
                 paid_at: draft.paid_at,
                 note: draft.note || null,
             }),
@@ -126,7 +147,10 @@ export default function QuotePaymentsPanel({ quoteId, totalTtc }: Props) {
                         <div key={payment.id} className="quote-payments__row">
                             <div className="quote-payments__row-main">
                                 <span className="quote-payments__row-amount">{formatCurrency(payment.amount)}</span>
-                                <span className="quote-payments__row-method">{METHOD_LABELS[payment.method]}</span>
+                                <span className="quote-payments__row-method">
+                                    {METHOD_LABELS[payment.method]}
+                                    {payment.gift_card_code && ` ${payment.gift_card_code}`}
+                                </span>
                                 <span className="quote-payments__row-date">
                                     {new Date(payment.paid_at).toLocaleDateString('fr-FR')}
                                 </span>
@@ -167,15 +191,43 @@ export default function QuotePaymentsPanel({ quoteId, totalTtc }: Props) {
                     <label>Mode *</label>
                     <select
                         value={draft.method}
-                        onChange={e => setDraft(prev => ({ ...prev, method: e.target.value as PaymentMethod }))}
+                        onChange={e => setDraft(prev => ({ ...prev, method: e.target.value as QuotePaymentMethod }))}
                     >
                         <option value="cb">CB</option>
                         <option value="liquide">Espèces</option>
                         <option value="cheque">Chèque</option>
                         <option value="virement">Virement</option>
                         <option value="autre">Autre</option>
+                        <option value="carte_cadeau">Carte cadeau</option>
                     </select>
                 </div>
+                {draft.method === 'carte_cadeau' && (
+                    <div className="quote-payments__field">
+                        <label>Code de la carte *</label>
+                        <input
+                            type="text"
+                            value={draft.gift_card_code}
+                            onChange={e => setDraft(prev => ({ ...prev, gift_card_code: e.target.value.toUpperCase() }))}
+                            placeholder="CC-XXXX-XXXX"
+                        />
+                        {giftCard && (
+                            <span className={`quote-payments__gift-card ${giftCard.status !== 'active' ? 'quote-payments__gift-card--ko' : ''}`}>
+                                {giftCard.status === 'active'
+                                    ? `Solde ${formatCurrency(giftCard.balance)}`
+                                    : GIFT_CARD_STATUS[giftCard.status]}
+                                {giftCard.status === 'active' && remaining > 0 && !draft.amount && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setDraft(prev => ({ ...prev, amount: Math.min(remaining, giftCard.balance).toFixed(2) }))}
+                                    >
+                                        Utiliser {formatCurrency(Math.min(remaining, giftCard.balance))}
+                                    </button>
+                                )}
+                            </span>
+                        )}
+                        {giftCardError && <span className="quote-payments__gift-card quote-payments__gift-card--ko">{giftCardError}</span>}
+                    </div>
+                )}
                 <div className="quote-payments__field">
                     <label>Date *</label>
                     <input
@@ -201,10 +253,18 @@ export default function QuotePaymentsPanel({ quoteId, totalTtc }: Props) {
     );
 }
 
-const METHOD_LABELS: Record<PaymentMethod, string> = {
+const METHOD_LABELS: Record<QuotePaymentMethod, string> = {
     cb: 'CB',
     liquide: 'Espèces',
     cheque: 'Chèque',
     virement: 'Virement',
     autre: 'Autre',
+    carte_cadeau: 'Carte cadeau',
+};
+
+const GIFT_CARD_STATUS: Record<GiftCard['status'], string> = {
+    active: 'Active',
+    epuisee: 'Carte épuisée',
+    expiree: 'Carte expirée',
+    annulee: 'Carte annulée',
 };

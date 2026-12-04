@@ -224,3 +224,26 @@
     }
   }
 }
+
+// Paiement par carte cadeau : solde de la carte sous le code saisi
+.quote-payments__gift-card {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: $font-size-xs;
+  color: darken($color-status-ok, 15%);
+
+  &--ko {
+    color: $color-status-error;
+  }
+
+  button {
+    padding: 0.1rem 0.4rem;
+    font-size: $font-size-xs;
+    color: $color-primary-blue;
+    background: none;
+    border: 1px solid $color-primary-blue;
+    border-radius: $radius-sm;
+    cursor: pointer;
+  }
+}

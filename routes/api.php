@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CatalogueSyncController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\ContractController;
+use App\Http\Controllers\Api\GiftCardController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\MessageCategoryController;
@@ -186,6 +187,14 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/quotes/{quote}/payments', [QuotePaymentController::class, 'index']);
     Route::post('/quotes/{quote}/payments', [QuotePaymentController::class, 'store']);
     Route::delete('/quote-payments/{payment}', [QuotePaymentController::class, 'destroy']);
+
+    // Cartes cadeaux
+    Route::get('/gift-cards', [GiftCardController::class, 'index']);
+    Route::get('/gift-cards/lookup', [GiftCardController::class, 'lookup']);
+    Route::post('/gift-cards', [GiftCardController::class, 'store']);
+    Route::get('/gift-cards/{giftCard}', [GiftCardController::class, 'show']);
+    Route::post('/gift-cards/{giftCard}/debit', [GiftCardController::class, 'debit']);
+    Route::post('/gift-cards/{giftCard}/cancel', [GiftCardController::class, 'cancel']);
 
     // Quote appointments (agenda atelier) API routes
     Route::get('/quote-appointments', [QuoteAppointmentController::class, 'index']);
