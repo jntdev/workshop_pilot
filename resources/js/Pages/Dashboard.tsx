@@ -7,7 +7,7 @@ import DailyPaymentsPanel from '@/Components/Dashboard/DailyPaymentsPanel';
 import WebsiteClicksPanel from '@/Components/Dashboard/WebsiteClicksPanel';
 import WebsiteVisitsPanel from '@/Components/Dashboard/WebsiteVisitsPanel';
 import PilotagePanel from '@/Components/Dashboard/PilotagePanel';
-import HistoriquePanel from '@/Components/Dashboard/HistoriquePanel';
+import PilotageOnglets from '@/Components/Dashboard/PilotageOnglets';
 
 type DashboardTab = 'activite' | 'visites' | 'pilotage' | 'ancienne-projection';
 
@@ -205,7 +205,7 @@ export default function Dashboard({ kpis, period, season_kpis, season, yearly_kp
                 </div>
 
                 {activeTab === 'pilotage' ? (
-                    <HistoriquePanel />
+                    <PilotageOnglets />
                 ) : activeTab === 'ancienne-projection' ? (
                     <PilotagePanel />
                 ) : activeTab === 'visites' ? (

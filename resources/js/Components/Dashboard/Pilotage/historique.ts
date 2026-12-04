@@ -93,8 +93,15 @@ export function projection(R: Reglages): MoisProjete[] {
         return r && p ? r.banque_fin - p.banque_fin : null;
     };
     // Éléments ponctuels des mois de référence, qui ne se répètent pas : tirages sur le compte courant (oct.-nov. 2026),
-    // achat de vélos immobilisés (oct. 2026), Movezia (finit en oct. 2027).
-    const correction: Record<string, number> = { '2026-10': 1800 + 4890.17, '2026-11': 500 + 238.8 };
+    // achat de vélos Adris immobilisés (oct. 2026), Movezia (finit en oct. 2027), et les travaux confirmés par le gérant
+    // le 03/12/2026, à ne pas refaire (TTC) : Brico Dépôt (juin), Paimpol 1C7 électricité (sept., oct., nov.),
+    // Valentin Trelat (oct., nov.), Cedeo plomberie (nov.).
+    const correction: Record<string, number> = {
+        '2026-06': 450.36,
+        '2026-09': 386.32,
+        '2026-10': 1800 + 4890.17 + 239.24 + 267.75 + 398.75,
+        '2026-11': 500 + 238.8 + 446.25 + 632.27 + 55.07,
+    };
     const ref = (m: string) => (flux(decale(m, -12)) !== null ? decale(m, -12) : decale(m, -24));
     const mois = Array.from({ length: 13 }, (_, i) => decale('2026-12', i));
     const L: Record<string, Omit<MoisProjete, 'mois' | 'nom' | 'variation' | 'solde' | 'compteCourant'>> = {};
