@@ -23,12 +23,16 @@ use App\Http\Controllers\Api\BikeSizeController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CatalogueSyncController;
 use App\Http\Controllers\Api\ClientController;
+use App\Http\Controllers\Api\CommandeController;
+use App\Http\Controllers\Api\CommandePaiementController;
 use App\Http\Controllers\Api\ContractController;
+use App\Http\Controllers\Api\DemandeRecontactController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\MessageCategoryController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\OrderLineController;
+use App\Http\Controllers\Api\PanierController;
 use App\Http\Controllers\Api\PhotoController;
 use App\Http\Controllers\Api\QuoteAppointmentController;
 use App\Http\Controllers\Api\QuoteCommentController;
@@ -145,6 +149,24 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/dashboard/payments-history', [AtelierController::class, 'paymentsHistory']);
     Route::get('/dashboard/website-visits', WebsiteVisitsController::class);
     Route::get('/dashboard/website-clicks', WebsiteClicksController::class);
+
+    // Commandes web : demandes de commande, questions et paniers du site public (connexion `tracking`)
+    Route::get('/commandes', [CommandeController::class, 'index']);
+    Route::get('/commandes/compteurs', [CommandeController::class, 'compteurs']);
+    Route::get('/commandes/questions', [DemandeRecontactController::class, 'index']);
+    Route::post('/commandes/questions/traiter-tout', [DemandeRecontactController::class, 'traiterTout']);
+    Route::post('/commandes/questions/{demande}/traitement', [DemandeRecontactController::class, 'traiter'])->whereNumber('demande');
+    Route::delete('/commandes/questions/{demande}/traitement', [DemandeRecontactController::class, 'annulerTraitement'])->whereNumber('demande');
+    Route::get('/commandes/paniers', [PanierController::class, 'index']);
+    Route::get('/commandes/{commande}', [CommandeController::class, 'show'])->whereNumber('commande');
+    Route::put('/commandes/{commande}/statut', [CommandeController::class, 'changerStatut'])->whereNumber('commande');
+    Route::put('/commandes/{commande}/suivi', [CommandeController::class, 'mettreAJourSuivi'])->whereNumber('commande');
+    Route::put('/commandes/{commande}/couts', [CommandeController::class, 'mettreAJourCouts'])->whereNumber('commande');
+    Route::post('/commandes/{commande}/facture', [CommandeController::class, 'emettreFacture'])->whereNumber('commande');
+    Route::post('/commandes/{commande}/facture/depot', [CommandeController::class, 'deposerFacture'])->whereNumber('commande');
+    Route::put('/commandes/{commande}/reception', [CommandeController::class, 'mettreAJourReception'])->whereNumber('commande');
+    Route::post('/commandes/{commande}/paiements', [CommandePaiementController::class, 'store'])->whereNumber('commande');
+    Route::delete('/commandes/{commande}/paiements/{paiement}', [CommandePaiementController::class, 'destroy'])->whereNumber('commande');
 
     // Atelier API routes
     Route::get('/atelier/stats', [AtelierController::class, 'stats']);

@@ -100,6 +100,11 @@
     color: white;
     background: $color-danger-red;
     border-radius: 9999px;
+
+    // Éléments à traiter sans urgence (commandes web) ; le rouge reste réservé aux alertes
+    &--info {
+      background: $color-planning-orange;
+    }
   }
 }
 

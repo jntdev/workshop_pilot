@@ -571,13 +571,13 @@ Route::middleware(['auth'])->group(function () {
         $exerciceEndMonth = 4;
 
         // Mois courant
-        $kpis = \App\Models\MonthlyKpi::whereIn('metier', ['vente', 'atelier', 'location'])
+        $kpis = \App\Models\MonthlyKpi::whereIn('metier', ['vente', 'atelier', 'location', 'web'])
             ->where('year', $year)
             ->where('month', $month)
             ->get()
             ->keyBy('metier');
 
-        $kpisLastYear = \App\Models\MonthlyKpi::whereIn('metier', ['vente', 'atelier', 'location'])
+        $kpisLastYear = \App\Models\MonthlyKpi::whereIn('metier', ['vente', 'atelier', 'location', 'web'])
             ->where('year', $year - 1)
             ->where('month', $month)
             ->get()
@@ -610,7 +610,7 @@ Route::middleware(['auth'])->group(function () {
         };
 
         $aggregateKpisForRange = function (int $startYear, int $startMonth, int $endYear, int $endMonth) {
-            return \App\Models\MonthlyKpi::whereIn('metier', ['vente', 'atelier', 'location'])
+            return \App\Models\MonthlyKpi::whereIn('metier', ['vente', 'atelier', 'location', 'web'])
                 ->whereRaw('(year * 100 + month) >= ?', [$startYear * 100 + $startMonth])
                 ->whereRaw('(year * 100 + month) <= ?', [$endYear * 100 + $endMonth])
                 ->get()
@@ -644,6 +644,7 @@ Route::middleware(['auth'])->group(function () {
                 'vente' => $formatKpi('vente'),
                 'atelier' => $formatKpi('atelier'),
                 'location' => $formatKpi('location'),
+                'web' => $formatKpi('web'),
             ],
             'period' => [
                 'year' => $year,
@@ -654,6 +655,7 @@ Route::middleware(['auth'])->group(function () {
                 'vente' => $formatSeasonKpi('vente'),
                 'atelier' => $formatSeasonKpi('atelier'),
                 'location' => $formatSeasonKpi('location'),
+                'web' => $formatSeasonKpi('web'),
             ],
             'season' => [
                 'start_year' => $seasonStartYear,
@@ -665,6 +667,7 @@ Route::middleware(['auth'])->group(function () {
                 'vente' => $formatYearlyKpi('vente'),
                 'atelier' => $formatYearlyKpi('atelier'),
                 'location' => $formatYearlyKpi('location'),
+                'web' => $formatYearlyKpi('web'),
             ],
             'yearly' => [
                 'start_year' => $yearlyStartYear,
@@ -676,6 +679,7 @@ Route::middleware(['auth'])->group(function () {
                 'vente' => $formatExerciceKpi('vente'),
                 'atelier' => $formatExerciceKpi('atelier'),
                 'location' => $formatExerciceKpi('location'),
+                'web' => $formatExerciceKpi('web'),
             ],
             'exercice' => [
                 'start_year' => $exerciceStartYear,
@@ -700,6 +704,22 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/vente/caisse', function () {
         return Inertia::render('Vente/Caisse');
     })->name('vente.caisse');
+
+    Route::get('/vente/commandes', function () {
+        return Inertia::render('Vente/Commandes/Index');
+    })->name('vente.commandes.index');
+
+    Route::get('/vente/commandes/{commande}', function (int $commande) {
+        return Inertia::render('Vente/Commandes/Show', ['commandeId' => $commande]);
+    })->whereNumber('commande')->name('vente.commandes.show');
+
+    Route::get('/vente/commandes/{commande}/facture', \App\Http\Controllers\CommandeFacturePdfController::class)
+        ->whereNumber('commande')
+        ->name('vente.commandes.facture');
+
+    Route::get('/vente/commandes/{commande}/bon-livraison', \App\Http\Controllers\CommandeBonLivraisonPdfController::class)
+        ->whereNumber('commande')
+        ->name('vente.commandes.bon-livraison');
 
     Route::get('/messages', function () {
         return Inertia::render('Messages');

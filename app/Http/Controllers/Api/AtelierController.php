@@ -6,6 +6,7 @@ use App\Enums\Metier;
 use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Models\BikeMaintenanceLog;
+use App\Models\CommandePaiement;
 use App\Models\MonthlyKpi;
 use App\Models\Quote;
 use App\Models\QuotePayment;
@@ -38,6 +39,7 @@ class AtelierController extends Controller
                     'atelier' => $emptyRow,
                     'location' => $emptyRow,
                     'caisse' => $emptyRow,
+                    'web' => $emptyRow,
                 ];
             }
         };
@@ -74,6 +76,16 @@ class AtelierController extends Controller
             }
             $ensureDate($row->day);
             $byDate[$row->day]['caisse'][$method] += ((float) $row->total) / 100;
+        }
+
+        $webPayments = CommandePaiement::select(DB::raw('DATE(paid_at) as day'), 'method', DB::raw('SUM(amount) as total'))
+            ->groupBy('day', 'method')
+            ->get();
+
+        foreach ($webPayments as $row) {
+            $ensureDate($row->day);
+            $method = $row->method instanceof PaymentMethod ? $row->method->value : $row->method;
+            $byDate[$row->day]['web'][$method] += (float) $row->total;
         }
 
         $days = collect($byDate)->map(function (array $bySource) use ($emptyRow) {
@@ -222,6 +234,9 @@ class AtelierController extends Controller
 
         // Rebuild Location
         $results['location'] = $this->rebuildLocationKpis();
+
+        // Rebuild Web (commandes du site public)
+        $results['web'] = $this->kpiUpdater->rebuildAllWebKpis();
 
         return response()->json([
             'success' => true,

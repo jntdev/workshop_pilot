@@ -13,9 +13,11 @@ use Carbon\CarbonImmutable;
  */
 class WebsiteVisitsReport
 {
+    public function __construct(private TrackingConnection $trackingConnection) {}
+
     public function isConfigured(): bool
     {
-        return filled(config('database.connections.tracking.database'));
+        return $this->trackingConnection->isConfigured();
     }
 
     /**

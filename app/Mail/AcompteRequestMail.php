@@ -33,7 +33,7 @@ class AcompteRequestMail extends Mailable
 
         $client = $reservationData->client ?? null;
         $this->clientNom = $client
-            ? strtoupper($client->nom ?? '') . ' ' . ($client->prenom ?? '')
+            ? strtoupper($client->nom ?? '').' '.($client->prenom ?? '')
             : 'Client';
     }
 

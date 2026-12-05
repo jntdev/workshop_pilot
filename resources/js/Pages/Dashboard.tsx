@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
 import { Head } from '@inertiajs/react';
 import { KpiCell, RangeCell, type MetierKpi, type RangeKpi, formatCurrency } from '@/Components/Dashboard/KpiCard';
+import CommandesWebCard from '@/Components/Dashboard/CommandesWebCard';
 import DailyPaymentsPanel from '@/Components/Dashboard/DailyPaymentsPanel';
 import WebsiteClicksPanel from '@/Components/Dashboard/WebsiteClicksPanel';
 import WebsiteVisitsPanel from '@/Components/Dashboard/WebsiteVisitsPanel';
@@ -43,13 +44,13 @@ interface Range {
 }
 
 interface DashboardProps {
-    kpis: { vente: MetierKpi; atelier: MetierKpi; location: MetierKpi };
+    kpis: { vente: MetierKpi; atelier: MetierKpi; location: MetierKpi; web: MetierKpi };
     period: Period;
-    season_kpis: { vente: RangeKpi; atelier: RangeKpi; location: RangeKpi };
+    season_kpis: { vente: RangeKpi; atelier: RangeKpi; location: RangeKpi; web: RangeKpi };
     season: Range;
-    yearly_kpis: { vente: RangeKpi; atelier: RangeKpi; location: RangeKpi };
+    yearly_kpis: { vente: RangeKpi; atelier: RangeKpi; location: RangeKpi; web: RangeKpi };
     yearly: Range;
-    exercice_kpis: { vente: RangeKpi; atelier: RangeKpi; location: RangeKpi };
+    exercice_kpis: { vente: RangeKpi; atelier: RangeKpi; location: RangeKpi; web: RangeKpi };
     exercice: Range;
 }
 
@@ -57,6 +58,7 @@ const METIERS = [
     { key: 'vente', label: 'Vente', href: '/atelier' },
     { key: 'atelier', label: 'Atelier', href: '/atelier' },
     { key: 'location', label: 'Location', href: '/location' },
+    { key: 'web', label: 'Web', href: '/vente/commandes' },
 ] as const;
 
 const METRICS = [
@@ -215,6 +217,7 @@ export default function Dashboard({ kpis, period, season_kpis, season, yearly_kp
                     </>
                 ) : (
                     <>
+                        <CommandesWebCard />
                         <DailyPaymentsPanel />
 
                         <div className="dashboard__grid">

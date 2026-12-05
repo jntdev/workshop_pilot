@@ -7,6 +7,7 @@ enum Metier: string
     case Atelier = 'atelier';
     case Vente = 'vente';
     case Location = 'location';
+    case Web = 'web';
 
     public function label(): string
     {
@@ -14,6 +15,7 @@ enum Metier: string
             self::Atelier => 'Atelier',
             self::Vente => 'Vente',
             self::Location => 'Location',
+            self::Web => 'Web',
         };
     }
 }

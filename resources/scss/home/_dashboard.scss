@@ -159,11 +159,11 @@
     overflow: hidden;
   }
 
-  // Grille : 1 colonne label + 3 colonnes métiers + 1 colonne total
+  // Grille : 1 colonne label + 4 colonnes métiers (vente, atelier, location, web) + 1 colonne total
   &__table-header,
   &__row {
     display: grid;
-    grid-template-columns: 70px repeat(3, 1fr) 1.1fr;
+    grid-template-columns: 70px repeat(4, 1fr) 1.1fr;
     gap: 0;
   }
 
@@ -352,7 +352,7 @@
 
     &__table-header,
     &__row {
-      grid-template-columns: 80px repeat(3, 1fr);
+      grid-template-columns: 80px repeat(4, 1fr);
       gap: $spacing-sm;
     }
   }

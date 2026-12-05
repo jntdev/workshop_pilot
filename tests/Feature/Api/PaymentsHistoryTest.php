@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Enums\SaleStatus;
+use App\Models\CommandePaiement;
 use App\Models\Quote;
 use App\Models\QuotePayment;
 use App\Models\Reservation;
@@ -43,6 +44,21 @@ class PaymentsHistoryTest extends TestCase
         $this->assertEquals(999, $response->json('days.2026-09-16.by_method.cb'));
         $this->assertEquals(80, $response->json('days.2026-09-15.by_source.atelier.cb'));
         $this->assertEquals(0, $response->json('days.2026-09-15.by_source.location.cb'));
+    }
+
+    #[Test]
+    public function it_includes_web_order_payments(): void
+    {
+        CommandePaiement::factory()->create(['commande_id' => 1, 'method' => 'virement', 'amount' => 1200, 'paid_at' => '2026-09-15 11:00']);
+        CommandePaiement::factory()->create(['commande_id' => 2, 'method' => 'cb', 'amount' => 300, 'paid_at' => '2026-09-15 15:00']);
+
+        $response = $this->actingAs($this->user)->getJson('/api/dashboard/payments-history');
+
+        $response->assertOk();
+        $this->assertEquals(1200, $response->json('days.2026-09-15.by_source.web.virement'));
+        $this->assertEquals(300, $response->json('days.2026-09-15.by_source.web.cb'));
+        $this->assertEquals(1500, $response->json('days.2026-09-15.total'));
+        $this->assertEquals(0, $response->json('days.2026-09-15.by_source.atelier.cb'));
     }
 
     #[Test]

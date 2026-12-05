@@ -6,6 +6,7 @@ import { usePrivacyMode } from '@/hooks/usePrivacyMode';
 import { MessagingButton } from '@/Components/Messaging';
 import { AssistantLauncher } from '@/Components/Assistant';
 import { serveNavigationRequests } from '@/lib/assistantBus';
+import CommandesNavLink from '@/Components/Vente/Commandes/CommandesNavLink';
 
 interface MainLayoutProps {
     children: ReactNode;
@@ -58,6 +59,7 @@ export default function MainLayout({ children, title }: MainLayoutProps) {
                             <Link href="/vente/caisse" className="layout-nav__link">
                                 Caisse
                             </Link>
+                            <CommandesNavLink />
 
                             <MessagingButton />
 

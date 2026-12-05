@@ -45,4 +45,8 @@ return [
         'remote_path' => env('FTP_CGN_REMOTE_PATH'),
     ],
 
+    'site_public' => [
+        'url' => rtrim((string) env('SITE_PUBLIC_URL', 'https://lesvelosdarmor.bzh'), '/'),
+    ],
+
 ];

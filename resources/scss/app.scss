@@ -66,6 +66,7 @@
 @use 'stock/article-autocomplete';
 @use 'stock/catalogue-picker';
 @use 'vente/caisse';
+@use 'vente/commandes';
 @use 'inventory/barcode-scanner';
 @use 'inventory/photo-capture';
 @use 'inventory/scan';

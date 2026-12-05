@@ -14,13 +14,21 @@ return [
 
     'name' => env('COMPANY_NAME', 'Les vélos d\'Armor'),
     'legal_name' => env('COMPANY_LEGAL_NAME', 'Les vélos d\'Armor'),
-    'address' => env('COMPANY_ADDRESS', '23 avenue chateaubriand'),
+    // Registre des entreprises : nature juridique 5710 (SAS), confirmé par le Kbis
+    'legal_form' => env('COMPANY_LEGAL_FORM', 'SAS'),
+    'address' => env('COMPANY_ADDRESS', '23 avenue Chateaubriand'),
     'postal_code' => env('COMPANY_POSTAL_CODE', '22500'),
     'city' => env('COMPANY_CITY', 'Paimpol'),
     'country' => env('COMPANY_COUNTRY', 'France'),
     'phone' => env('COMPANY_PHONE', '06 36 19 61 75'),
     'email' => env('COMPANY_EMAIL', 'contact@lesvelosdarmor.bzh'),
-    'siret' => env('COMPANY_SIRET', '984 374 736'),
+    'vente_email' => env('VENTE_EMAIL', 'vente@lesvelosdarmor.bzh'),
+
+    // Taux de TVA des ventes de vélos et accessoires (commandes web) : prix TTC → HT pour le CA et la marge
+    'vente_tva_rate' => env('COMPANY_VENTE_TVA_RATE', 20),
+    'siren' => env('COMPANY_SIREN', '984 374 736'),
+    // SIRET du siège (SIREN + NIC), d'après le registre des entreprises
+    'siret' => env('COMPANY_SIRET', '984 374 736 00010'),
     'tva_number' => env('COMPANY_TVA_NUMBER', 'FR57 984 374 736'),
     'rcs' => env('COMPANY_RCS', 'RCS Saint-Brieuc 984 374 736'),
     'capital' => env('COMPANY_CAPITAL', '1 000'),

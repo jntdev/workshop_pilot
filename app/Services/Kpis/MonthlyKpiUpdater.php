@@ -3,9 +3,13 @@
 namespace App\Services\Kpis;
 
 use App\Enums\Metier;
+use App\Models\CommandePaiement;
+use App\Models\CommandeSuivi;
 use App\Models\MonthlyKpi;
 use App\Models\Quote;
 use App\Models\Reservation;
+use App\Services\Commandes\CalculRentabilite;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 class MonthlyKpiUpdater
@@ -146,5 +150,79 @@ class MonthlyKpiUpdater
                 'margin_ht' => round($totalHt - $maintenanceCostHt, 2),
             ]);
         });
+    }
+
+    /**
+     * Recalcule le KPI Web (commandes du site public) d'un mois :
+     * - CA : paiements reçus ce mois-ci, TTC ramené en HT (comme la location) ;
+     * - nombre : commandes ayant reçu au moins un paiement ce mois-ci ;
+     * - marge : commandes passées à « Réglée » ce mois-ci (montant retenu à ce moment, moins achats et livraison).
+     * Le mois est supprimé s'il n'a ni paiement ni commande réglée.
+     */
+    public function rebuildWebKpiForMonth(int $year, int $month): void
+    {
+        $calcul = app(CalculRentabilite::class);
+
+        DB::transaction(function () use ($year, $month, $calcul) {
+            $paiements = CommandePaiement::query()->whereYear('paid_at', $year)->whereMonth('paid_at', $month)->get();
+
+            $commandesVendues = CommandeSuivi::query()
+                ->with('couts')
+                ->whereNotNull('vendue_le')
+                ->whereYear('vendue_le', $year)
+                ->whereMonth('vendue_le', $month)
+                ->get();
+
+            $kpi = MonthlyKpi::query()
+                ->where('metier', Metier::Web->value)
+                ->where('year', $year)
+                ->where('month', $month)
+                ->lockForUpdate()
+                ->first();
+
+            if ($paiements->isEmpty() && $commandesVendues->isEmpty()) {
+                $kpi?->delete();
+
+                return;
+            }
+
+            $totalTtc = round((float) $paiements->sum('amount'), 2);
+            $margeHt = $commandesVendues->sum(fn (CommandeSuivi $suivi) => $calcul->margeHt((int) $suivi->montant_vendu_ttc, $suivi->couts));
+
+            ($kpi ?? new MonthlyKpi(['metier' => Metier::Web->value, 'year' => $year, 'month' => $month]))
+                ->fill([
+                    'invoice_count' => $paiements->pluck('commande_id')->unique()->count(),
+                    'revenue_ht' => $calcul->horsTaxe($totalTtc),
+                    'revenue_ttc' => $totalTtc,
+                    'margin_ht' => round($margeHt, 2),
+                ])
+                ->save();
+        });
+    }
+
+    public function rebuildWebKpiForDate(?CarbonInterface $date): void
+    {
+        if ($date !== null) {
+            $this->rebuildWebKpiForMonth($date->year, $date->month);
+        }
+    }
+
+    /**
+     * Reconstruit tous les mois du KPI Web à partir des paiements et des passages à « Réglée ».
+     *
+     * @return int Nombre de mois recalculés
+     */
+    public function rebuildAllWebKpis(): int
+    {
+        MonthlyKpi::query()->where('metier', Metier::Web->value)->delete();
+
+        $mois = CommandePaiement::query()->pluck('paid_at')
+            ->merge(CommandeSuivi::query()->whereNotNull('vendue_le')->pluck('vendue_le'))
+            ->map(fn (CarbonInterface $date) => [$date->year, $date->month])
+            ->unique(fn (array $periode) => $periode[0] * 100 + $periode[1]);
+
+        $mois->each(fn (array $periode) => $this->rebuildWebKpiForMonth($periode[0], $periode[1]));
+
+        return $mois->count();
     }
 }

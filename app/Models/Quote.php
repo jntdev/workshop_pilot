@@ -4,12 +4,14 @@ namespace App\Models;
 
 use App\Enums\Metier;
 use App\Enums\QuoteStatus;
+use App\Services\Facturation\NumerotationFactures;
 use App\Services\Kpis\MonthlyKpiUpdater;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class Quote extends Model
 {
@@ -120,23 +122,14 @@ class Quote extends Model
             throw new \DomainException('Ce document est déjà une facture.');
         }
 
-        // Générer une nouvelle référence pour la facture
-        $today = now();
-        $datePrefix = $today->format('Ymd');
-
-        // Compter les factures créées aujourd'hui
-        $countToday = self::whereNotNull('invoiced_at')
-            ->whereDate('invoiced_at', $today->toDateString())
-            ->count();
-
-        $number = $countToday + 1;
-        $newReference = sprintf('%s-%d', $datePrefix, $number);
-
-        $this->update([
-            'reference' => $newReference,
-            'invoiced_at' => now(),
-            'status' => QuoteStatus::Invoiced,
-        ]);
+        // Numéro dans la série commune avec les factures des commandes web (AAAAMMJJ-N), attribué sous verrou
+        DB::transaction(function () {
+            $this->update([
+                'reference' => app(NumerotationFactures::class)->attribuer(now()),
+                'invoiced_at' => now(),
+                'status' => QuoteStatus::Invoiced,
+            ]);
+        });
 
         // Mettre à jour les KPIs mensuels
         app(MonthlyKpiUpdater::class)->applyInvoice($this);

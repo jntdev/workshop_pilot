@@ -7,13 +7,14 @@ use App\Models\MonthlyKpi;
 use App\Models\Quote;
 use App\Models\Reservation;
 use App\Models\ReservationPayment;
+use App\Services\Kpis\MonthlyKpiUpdater;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 class RebuildMonthlyKpis extends Command
 {
     protected $signature = 'kpis:rebuild-monthly
-                            {--metier= : Métier spécifique (atelier, vente, location)}
+                            {--metier= : Métier spécifique (atelier, vente, location, web)}
                             {--all : Reconstruire tous les métiers}';
 
     protected $description = 'Reconstruit les KPIs mensuels à partir des factures/paiements existants';
@@ -36,6 +37,8 @@ class RebuildMonthlyKpis extends Command
         foreach ($metiers as $metier) {
             if ($metier === Metier::Location->value) {
                 $this->rebuildForLocation();
+            } elseif ($metier === Metier::Web->value) {
+                $this->rebuildForWeb();
             } else {
                 $this->rebuildForMetier($metier);
             }
@@ -80,6 +83,15 @@ class RebuildMonthlyKpis extends Command
         }
 
         $this->line("  - {$aggregates->count()} ligne(s) créée(s)");
+    }
+
+    protected function rebuildForWeb(): void
+    {
+        $this->info('Reconstruction des KPIs pour le métier : web');
+
+        $mois = app(MonthlyKpiUpdater::class)->rebuildAllWebKpis();
+
+        $this->line("  - {$mois} mois recalculé(s)");
     }
 
     protected function rebuildForLocation(): void
