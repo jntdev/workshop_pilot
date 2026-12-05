@@ -14,6 +14,7 @@ class QuotePayment extends Model
         'quote_id',
         'amount',
         'method',
+        'gift_card_id',
         'paid_at',
         'note',
     ];
@@ -29,5 +30,10 @@ class QuotePayment extends Model
     public function quote(): BelongsTo
     {
         return $this->belongsTo(Quote::class);
+    }
+
+    public function giftCard(): BelongsTo
+    {
+        return $this->belongsTo(GiftCard::class);
     }
 }

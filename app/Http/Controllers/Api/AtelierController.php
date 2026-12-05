@@ -6,6 +6,7 @@ use App\Enums\Metier;
 use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Models\BikeMaintenanceLog;
+use App\Models\GiftCard;
 use App\Models\MonthlyKpi;
 use App\Models\Quote;
 use App\Models\QuotePayment;
@@ -38,11 +39,14 @@ class AtelierController extends Controller
                     'atelier' => $emptyRow,
                     'location' => $emptyRow,
                     'caisse' => $emptyRow,
+                    'cartes_cadeaux' => $emptyRow,
                 ];
             }
         };
 
+        // Paiement par carte cadeau : pas un encaissement, l'argent est entré à la vente de la carte (plus bas)
         $quotePayments = QuotePayment::select(DB::raw('DATE(paid_at) as day'), 'method', DB::raw('SUM(amount) as total'))
+            ->where('method', '!=', 'carte_cadeau')
             ->groupBy('day', 'method')
             ->get();
 
@@ -74,6 +78,19 @@ class AtelierController extends Controller
             }
             $ensureDate($row->day);
             $byDate[$row->day]['caisse'][$method] += ((float) $row->total) / 100;
+        }
+
+        // Carte offerte (don) : aucun encaissement
+        $giftCards = GiftCard::whereNull('cancelled_at')
+            ->where('payment_method', '!=', 'don')
+            ->select(DB::raw('DATE(issued_at) as day'), 'payment_method', DB::raw('SUM(initial_amount) as total'))
+            ->groupBy('day', 'payment_method')
+            ->get();
+
+        foreach ($giftCards as $row) {
+            $ensureDate($row->day);
+            $method = $row->payment_method instanceof PaymentMethod ? $row->payment_method->value : $row->payment_method;
+            $byDate[$row->day]['cartes_cadeaux'][$method] += (float) $row->total;
         }
 
         $days = collect($byDate)->map(function (array $bySource) use ($emptyRow) {

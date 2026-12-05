@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AgendaController;
 use App\Http\Controllers\Api\AgendaEventController;
 use App\Http\Controllers\Api\AgendaRescheduleController;
+use App\Http\Controllers\Api\Ai\AiGiftCardController;
 use App\Http\Controllers\Api\Ai\AiLogController;
 use App\Http\Controllers\Api\Ai\AiQuoteController;
 use App\Http\Controllers\Api\Ai\AiReservationController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CatalogueSyncController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\ContractController;
+use App\Http\Controllers\Api\GiftCardController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\MessageCategoryController;
@@ -87,6 +89,15 @@ Route::prefix('ai')->middleware('ai.token')->group(function () {
     Route::post('/agenda-events', [AgendaEventController::class, 'store']);
     Route::put('/agenda-events/{agendaEvent}', [AgendaEventController::class, 'update']);
     Route::patch('/agenda-events/{agendaEvent}/flags', [AgendaEventController::class, 'updateFlags']);
+
+    // Cartes cadeaux : lister, créer (plusieurs identiques), corriger, PDF d'une liste (a5 | a6), envoi par mail ;
+    // écritures et envoi avec dry_run, chaque action réelle notée dans le journal
+    Route::get('/gift-cards', [AiGiftCardController::class, 'index']);
+    Route::get('/gift-cards/pdf', [AiGiftCardController::class, 'pdf']);
+    Route::post('/gift-cards/send', [AiGiftCardController::class, 'send']);
+    Route::post('/gift-cards', [AiGiftCardController::class, 'storeMany']);
+    Route::get('/gift-cards/{giftCard}', [AiGiftCardController::class, 'show'])->whereNumber('giftCard');
+    Route::patch('/gift-cards/{giftCard}', [AiGiftCardController::class, 'updateDetails'])->whereNumber('giftCard');
 
     // Stock : articles (prix en centimes), référentiels et mouvements, sans suppression
     Route::get('/articles', [ArticleController::class, 'index']);
@@ -189,6 +200,14 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/quotes/{quote}/payments', [QuotePaymentController::class, 'index']);
     Route::post('/quotes/{quote}/payments', [QuotePaymentController::class, 'store']);
     Route::delete('/quote-payments/{payment}', [QuotePaymentController::class, 'destroy']);
+
+    // Cartes cadeaux
+    Route::get('/gift-cards', [GiftCardController::class, 'index']);
+    Route::get('/gift-cards/lookup', [GiftCardController::class, 'lookup']);
+    Route::post('/gift-cards', [GiftCardController::class, 'store']);
+    Route::get('/gift-cards/{giftCard}', [GiftCardController::class, 'show']);
+    Route::post('/gift-cards/{giftCard}/debit', [GiftCardController::class, 'debit']);
+    Route::post('/gift-cards/{giftCard}/cancel', [GiftCardController::class, 'cancel']);
 
     // Quote appointments (agenda atelier) API routes
     Route::get('/quote-appointments', [QuoteAppointmentController::class, 'index']);

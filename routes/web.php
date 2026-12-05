@@ -364,6 +364,10 @@ Route::middleware(['auth'])->group(function () {
         return Inertia::render('Atelier/TyreSizes/Index');
     })->name('atelier.tyre-sizes.index');
 
+    Route::get('/atelier/cartes-cadeaux', function () {
+        return Inertia::render('Atelier/GiftCards/Index');
+    })->name('atelier.gift-cards.index');
+
     Route::delete('/atelier/devis/{quote}', function (\App\Models\Quote $quote) {
         if (! $quote->canDelete()) {
             return redirect()->route('atelier.index')

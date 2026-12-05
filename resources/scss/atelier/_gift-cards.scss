@@ -1,0 +1,442 @@
+@use '../base/colors' as *;
+@use '../base/typos' as *;
+@use '../base/rules' as *;
+
+// Page Atelier > Cartes cadeaux : génération, détail d'une carte (décaissement, historique), liste, carte imprimable.
+
+.gift-cards {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  max-width: 1100px;
+
+  &__panel {
+    padding: $spacing-md;
+    background: $color-bg-white;
+    border: 1px solid $color-border-light;
+    border-radius: 8px;
+
+    h2 {
+      margin: 0 0 $spacing-sm;
+      font-size: 1.05rem;
+      font-weight: $font-weight-semibold;
+      color: $color-neutral-dark;
+    }
+  }
+
+  &__amounts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: $spacing-sm;
+    margin-bottom: $spacing-md;
+  }
+
+  &__amount {
+    min-width: 72px;
+    padding: 0.6rem 0.9rem;
+    font-size: 1rem;
+    font-weight: $font-weight-semibold;
+    color: $color-primary-blue;
+    background: $color-bg-white;
+    border: 1px solid $color-primary-blue;
+    border-radius: 6px;
+    cursor: pointer;
+
+    &.is-active,
+    &:hover {
+      color: $color-bg-white;
+      background: $color-primary-blue;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: $spacing-sm;
+    margin-bottom: $spacing-md;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    &--wide {
+      grid-column: 1 / -1;
+      flex: 1;
+    }
+
+    &--amount input {
+      width: 120px;
+    }
+
+    span {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: $color-neutral-medium;
+    }
+
+    input,
+    select {
+      padding: 0.5rem 0.6rem;
+      font-size: 0.9rem;
+      border: 1px solid $color-border-medium;
+      border-radius: $radius-sm;
+
+      &:focus {
+        outline: none;
+        border-color: $color-primary-blue;
+      }
+    }
+  }
+
+  &__btn {
+    padding: 0.55rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    &--primary {
+      color: $color-bg-white;
+      background: $color-primary-blue;
+    }
+
+    &--secondary {
+      color: $color-primary-blue;
+      background: $color-bg-white;
+      border-color: $color-primary-blue;
+    }
+
+    &--danger {
+      color: $color-status-error;
+      background: $color-bg-white;
+      border-color: $color-status-error;
+    }
+
+    &--link {
+      color: $color-neutral-medium;
+      background: none;
+    }
+  }
+
+  &__error {
+    margin: 0 0 $spacing-sm;
+    color: $color-danger-red;
+    font-size: 0.85rem;
+  }
+
+  &__hint,
+  &__muted {
+    color: $color-neutral-medium;
+    font-size: 0.85rem;
+  }
+
+  &__detail {
+    border-color: $color-primary-blue;
+  }
+
+  &__detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: $spacing-md;
+    margin-bottom: $spacing-sm;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: $color-neutral-dark;
+  }
+
+  &__balance {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    span {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: $color-neutral-medium;
+    }
+
+    strong {
+      font-size: 1.6rem;
+    }
+  }
+
+  &__status {
+    padding: 0.1rem 0.5rem;
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 600;
+    border-radius: 999px;
+
+    &--active {
+      background: rgba($color-status-ok, 0.15);
+      color: darken($color-status-ok, 15%);
+    }
+
+    &--epuisee,
+    &--expiree {
+      background: $color-bg-light;
+      color: $color-neutral-medium;
+    }
+
+    &--annulee {
+      background: rgba($color-status-error, 0.12);
+      color: $color-status-error;
+    }
+  }
+
+  &__debit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: $spacing-sm;
+    padding: $spacing-sm;
+    background: $color-bg-light;
+    border-radius: 6px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-sm;
+    margin-top: $spacing-md;
+  }
+
+  &__list-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: $spacing-sm;
+    margin-bottom: $spacing-sm;
+
+    h2 {
+      margin: 0;
+    }
+  }
+
+  &__search {
+    flex: 0 1 320px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid $color-border-medium;
+    border-radius: 6px;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+
+    th,
+    td {
+      padding: 0.45rem 0.5rem;
+      text-align: left;
+      border-bottom: 1px solid $color-border-light;
+    }
+
+    th {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: $color-neutral-medium;
+    }
+
+    .num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    &--list tbody tr {
+      cursor: pointer;
+
+      &:hover,
+      &.is-selected {
+        background: $color-bg-light;
+      }
+    }
+  }
+
+  &__code-cell {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 600;
+  }
+
+  &__check {
+    width: 1.75rem;
+    text-align: center !important;
+
+    input {
+      width: 1rem;
+      height: 1rem;
+      margin: 0;
+      cursor: pointer;
+    }
+  }
+
+  // Cartes cochées pour la planche A6
+  &__print-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-sm;
+    margin-bottom: $spacing-sm;
+    padding: $spacing-sm;
+    background: $color-bg-light;
+    border-radius: 6px;
+
+    p {
+      flex: 1 1 240px;
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    .gift-cards__hint {
+      flex-basis: 100%;
+    }
+  }
+
+}
+
+// Planche A6 : rendue seulement pendant l'impression, jamais visible à l'écran
+@media screen {
+  .gift-cards-planche {
+    display: none;
+  }
+}
+
+// Cartes du PDF à télécharger (lib/giftCardPdf.ts) : rendues hors écran, à la moitié de leur taille à 300 dpi
+// (A5 : 2480 × 1748 px, A6 : 1754 × 1240 px), sans arrondi ni ombre
+.gift-cards-pdf {
+  position: fixed;
+  top: 0;
+  left: -100000px;
+  pointer-events: none;
+
+  .gift-card-visual {
+    max-width: none;
+    margin: 0;
+  }
+
+  .gift-card-visual__card {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  &--a5 {
+    .gift-card-visual {
+      width: 1240px;
+    }
+
+    .gift-card-visual__card {
+      height: 874px;
+    }
+  }
+
+  &--a6 {
+    .gift-card-visual {
+      width: 877px;
+    }
+
+    .gift-card-visual__card {
+      height: 620px;
+    }
+  }
+}
+
+@media print {
+  .gift-cards-pdf {
+    display: none !important;
+  }
+}
+
+// Impression, deux formats (data-impression posé par la page au clic, avec la règle @page qui va avec) :
+// - A5 paysage (par défaut) : la carte ouverte seule, plein format ;
+// - A6 : 4 cartes par feuille A4 paysage (297 × 210 mm), bord à bord, à couper en croix au milieu de la feuille.
+@media print {
+  html:has(.gift-cards),
+  body:has(.gift-cards) {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  body:has(.gift-cards) > #app {
+    display: block !important;
+  }
+
+  body:has(.gift-cards) .layout > :not(.layout-main),
+  body:has(.gift-cards) .page-header,
+  .gift-cards:not([data-impression='a6']) > :not(.gift-cards__detail),
+  .gift-cards:not([data-impression='a6']) .gift-cards__detail > :not(.gift-card-visual),
+  .gift-cards[data-impression='a6'] > :not(.gift-cards-planche) {
+    display: none !important;
+  }
+
+  body:has(.gift-cards) .layout-main,
+  .gift-cards,
+  .gift-cards__detail {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .gift-cards__detail .gift-card-visual {
+    width: 210mm;
+    max-width: none;
+    margin: 0;
+  }
+
+  .gift-cards__detail .gift-card-visual__card {
+    height: 147.5mm;
+    break-inside: avoid;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  // Une feuille = une grille 2 × 2 de cartes A6 (148,5 × 105 mm). Hauteur rognée d'un rien
+  // pour qu'une feuille pleine ne déborde pas sur une page blanche.
+  .gift-cards-planche__feuille {
+    display: grid;
+    grid-template-columns: repeat(2, 148.5mm);
+    grid-template-rows: repeat(2, 104.9mm);
+    width: 297mm;
+    height: 209.8mm;
+    overflow: hidden;
+    break-after: page;
+
+    &:last-child {
+      break-after: auto;
+    }
+  }
+
+  .gift-cards-planche .gift-card-visual {
+    width: 148.5mm;
+    max-width: none;
+    margin: 0;
+  }
+
+  .gift-cards-planche .gift-card-visual__card {
+    height: 104.9mm;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

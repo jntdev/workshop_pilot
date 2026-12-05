@@ -1,0 +1,182 @@
+// Carte cadeau aux couleurs du magasin (GiftCardVisual.tsx), comme la bannière : photo à gauche, fond crème
+// qui l'entame en arrondi avec un filet orange, logo rond cerclé de blanc, vert réservé au texte.
+// Tailles en cqw : la carte garde ses proportions à l'écran (aperçu) comme à l'impression (A5 paysage, 210 × 148 mm).
+
+$gcv-vert: #0b585d;
+$gcv-orange: #e2621f;
+$gcv-creme: #f5ece2;
+$gcv-titres: 'Avenir Next', 'Avenir', 'Montserrat', 'Helvetica Neue', sans-serif;
+
+.gift-card-visual {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 0 1rem;
+
+  &__card {
+    position: relative;
+    box-sizing: border-box;
+    width: 100cqw;
+    height: 70.48cqw;
+    overflow: hidden;
+    font-family: $gcv-titres;
+    color: $gcv-vert;
+    text-align: center;
+    background: $gcv-creme;
+    border-radius: 2.4cqw;
+    box-shadow: 0 0.6cqw 2.4cqw rgba(0, 0, 0, 0.12);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__photo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 56cqw;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 100%;
+  }
+
+  // Le crème entame la photo en arrondi (bannière), filet orange le long de la courbe
+  &__creme {
+    position: absolute;
+    top: -35cqw;
+    left: 38cqw;
+    width: 150cqw;
+    height: 140cqw;
+    background: $gcv-creme;
+    border: 0.7cqw solid $gcv-orange;
+    border-radius: 50%;
+  }
+
+  // Colonne de droite : [logo | carte cadeau + montant], pour, offerte par, donateur, code ; bas de page en dessous
+  &__contenu {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 60cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3cqw 3cqw 3cqw 4cqw;
+    box-sizing: border-box;
+  }
+
+  &__principal {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6cqw;
+    width: 100%;
+  }
+
+  &__entete {
+    display: flex;
+    align-items: center;
+    gap: 2.6cqw;
+    margin-bottom: 2.4cqw;
+  }
+
+  // Logo rond cerclé de blanc
+  &__logo {
+    flex: none;
+    width: 23cqw;
+    height: auto;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0.45cqw #fff;
+  }
+
+  &__titre {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  &__surtitre {
+    font-size: 2.6cqw;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  &__montant {
+    font-size: 10cqw;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: $gcv-orange;
+    white-space: nowrap;
+  }
+
+  &__pour {
+    font-size: 2.8cqw;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+
+    strong {
+      font-weight: 800;
+    }
+  }
+
+  &__de {
+    margin-top: 1.2cqw !important;
+    font-size: 1.9cqw;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  &__donateur {
+    font-size: 2.5cqw;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  &__code {
+    margin-top: 2cqw !important;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 2.8cqw;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+
+    span {
+      margin-right: 0.8cqw;
+      font-family: $gcv-titres;
+      font-size: 1.4cqw;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      vertical-align: 0.4cqw;
+      color: $gcv-orange;
+    }
+  }
+
+  &__pied {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4cqw;
+  }
+
+  &__infos,
+  &__adresse {
+    font-size: 1.6cqw;
+    line-height: 1.4;
+  }
+
+  &__adresse {
+    opacity: 0.8;
+  }
+}
