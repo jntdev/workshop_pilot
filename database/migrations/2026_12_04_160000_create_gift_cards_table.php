@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('code', 20)->unique();
             $table->decimal('initial_amount', 10, 2);
             $table->decimal('balance', 10, 2);
-            $table->foreignId('client_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('client_id')->nullable()->index();
             $table->string('buyer_name')->nullable();
             $table->string('beneficiary_name')->nullable();
             $table->enum('payment_method', ['cb', 'liquide', 'cheque', 'virement', 'autre', 'don']);
@@ -25,7 +25,7 @@ return new class extends Migration
             $table->date('expires_at')->nullable();
             $table->text('note')->nullable();
             $table->dateTime('cancelled_at')->nullable();
-            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('user_id')->nullable()->index();
             $table->timestamps();
 
             $table->index('issued_at');

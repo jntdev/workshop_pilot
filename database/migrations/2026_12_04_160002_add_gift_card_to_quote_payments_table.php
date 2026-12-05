@@ -17,14 +17,15 @@ return new class extends Migration
         }
 
         Schema::table('quote_payments', function (Blueprint $table) {
-            $table->foreignId('gift_card_id')->nullable()->after('method')->constrained()->nullOnDelete();
+            $table->foreignId('gift_card_id')->nullable()->after('method')->index();
         });
     }
 
     public function down(): void
     {
         Schema::table('quote_payments', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('gift_card_id');
+            $table->dropIndex(['gift_card_id']);
+            $table->dropColumn('gift_card_id');
         });
 
         if (Schema::getConnection()->getDriverName() !== 'sqlite') {
