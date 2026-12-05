@@ -246,4 +246,36 @@ class GiftCard extends Model
             $this->setRawAttributes($card->getAttributes());
         });
     }
+
+    /** Champs qu'on peut corriger après coup : ce qui est écrit sur la carte et la note. Ni le montant, ni le paiement. */
+    public const EDITABLE_DETAILS = ['buyer_name', 'beneficiary_name', 'expires_at', 'note'];
+
+    /**
+     * Corrige l'acheteur (ou le donateur), le bénéficiaire, la date de validité ou la note. Pas sur une carte annulée.
+     *
+     * @param  array<string, mixed>  $details
+     * @return array<string, array{avant: mixed, apres: mixed}> les champs réellement changés
+     *
+     * @throws \DomainException
+     */
+    public function updateDetails(array $details, bool $apply = true): array
+    {
+        if ($this->isCancelled()) {
+            throw new \DomainException('Cette carte est annulée : elle ne se modifie plus.');
+        }
+
+        $changes = [];
+        foreach (array_intersect_key($details, array_flip(self::EDITABLE_DETAILS)) as $field => $value) {
+            $before = $field === 'expires_at' ? $this->expires_at?->format('Y-m-d') : $this->{$field};
+            if ($before !== $value) {
+                $changes[$field] = ['avant' => $before, 'apres' => $value];
+            }
+        }
+
+        if ($apply && $changes !== []) {
+            $this->update(array_map(fn (array $change) => $change['apres'], $changes));
+        }
+
+        return $changes;
+    }
 }

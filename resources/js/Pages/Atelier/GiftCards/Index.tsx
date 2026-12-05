@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import MainLayout from '@/Layouts/MainLayout';
 import GiftCardVisual from '@/Components/Atelier/GiftCardVisual';
+import { downloadGiftCardsPdf, imagesLoaded, type GiftCardPdfFormat } from '@/lib/giftCardPdf';
 import type { GiftCard, GiftCardMovement, GiftCardPaymentMethod } from '@/types';
 
 /**
@@ -84,6 +85,15 @@ export default function GiftCardsIndex() {
     const [isLoading, setIsLoading] = useState(true);
 
     const [selected, setSelected] = useState<GiftCard | null>(null);
+    // Cartes cochées pour la planche A6 (gardées même si la recherche les masque), et format de l'impression en cours
+    const [toPrint, setToPrint] = useState<Map<number, GiftCard>>(new Map());
+    const [printMode, setPrintMode] = useState<'a5' | 'a6' | null>(null);
+    const selectedRef = useRef<GiftCard | null>(null);
+    selectedRef.current = selected;
+    // PDF à télécharger : les cartes sont rendues hors écran à la taille du format, puis copiées dans le PDF
+    const [pdfJob, setPdfJob] = useState<{ format: GiftCardPdfFormat; cards: GiftCard[]; filename: string } | null>(null);
+    const [pdfError, setPdfError] = useState<string | null>(null);
+    const pdfRef = useRef<HTMLDivElement>(null);
     const [debit, setDebit] = useState({ amount: '', note: '' });
     const [isDebiting, setIsDebiting] = useState(false);
     const [detailError, setDetailError] = useState<string | null>(null);
@@ -110,6 +120,13 @@ export default function GiftCardsIndex() {
     const replaceCard = (card: GiftCard) => {
         setSelected(card);
         setCards(prev => prev.map(c => (c.id === card.id ? { ...c, ...card } : c)));
+        setToPrint(prev => {
+            if (!prev.has(card.id)) return prev;
+            const next = new Map(prev);
+            if (card.status === 'annulee') next.delete(card.id);
+            else next.set(card.id, card);
+            return next;
+        });
     };
 
     const handleCreate = async () => {
@@ -169,15 +186,76 @@ export default function GiftCardsIndex() {
         replaceCard(data);
     };
 
-    // Carte imprimée seule, au format A5 paysage (la règle @page ne vaut que pour cette impression) :
-    // « Enregistrer au format PDF » donne le fichier à joindre au mail
-    const handlePrint = () => {
+    // Impression lancée une fois la page rendue dans le bon format (la règle @page ne vaut que pour cette impression) :
+    // - A5 paysage : la carte ouverte seule, « Enregistrer au format PDF » donne le fichier à joindre au mail ;
+    // - A6 : les cartes cochées, 4 par feuille A4 paysage, à découper en croix au milieu de la feuille.
+    // On attend que les images (photo, logo) de la planche soient chargées, sinon elles manquent à l'impression.
+    useEffect(() => {
+        if (!printMode) return;
+        let cancelled = false;
         const format = document.createElement('style');
-        format.textContent = '@page { size: 210mm 148mm; margin: 0; }';
+        format.textContent = printMode === 'a6'
+            ? '@page { size: 297mm 210mm; margin: 0; }'
+            : '@page { size: 210mm 148mm; margin: 0; }';
         document.head.appendChild(format);
-        window.addEventListener('afterprint', () => format.remove(), { once: true });
-        window.print();
-    };
+        // Le titre de la page devient le nom proposé pour le PDF (« Enregistrer au format PDF »)
+        const previousTitle = document.title;
+        const today = new Date().toISOString().slice(0, 10);
+        document.title = printMode === 'a6'
+            ? `cartes-cadeaux-A6-${today}`
+            : `carte-cadeau-${selectedRef.current?.code ?? today}`;
+        const done = () => {
+            format.remove();
+            document.title = previousTitle;
+            setPrintMode(null);
+        };
+        imagesLoaded(document.querySelector('.gift-cards-planche') ?? document).then(() => {
+            if (cancelled) return;
+            window.addEventListener('afterprint', done, { once: true });
+            window.print();
+        });
+        return () => {
+            cancelled = true;
+            window.removeEventListener('afterprint', done);
+            format.remove();
+            document.title = previousTitle;
+        };
+    }, [printMode]);
+
+    useEffect(() => {
+        if (!pdfJob || !pdfRef.current) return;
+        setPdfError(null);
+        downloadGiftCardsPdf(pdfRef.current, pdfJob.format, pdfJob.filename)
+            .catch(() => setPdfError('Le PDF n\'a pas pu être créé. Il se fabrique dans Chrome : réessayez avec Chrome, ou passez par « Imprimer ».'))
+            .finally(() => setPdfJob(null));
+    }, [pdfJob]);
+
+    const today = () => new Date().toISOString().slice(0, 10);
+
+    const printable = (card: GiftCard) => card.status !== 'annulee';
+
+    const toggleToPrint = (card: GiftCard) =>
+        setToPrint(prev => {
+            const next = new Map(prev);
+            if (next.has(card.id)) next.delete(card.id);
+            else next.set(card.id, card);
+            return next;
+        });
+
+    const visiblePrintable = cards.filter(printable);
+    const allVisibleChecked = visiblePrintable.length > 0 && visiblePrintable.every(c => toPrint.has(c.id));
+
+    const toggleAllVisible = () =>
+        setToPrint(prev => {
+            const next = new Map(prev);
+            visiblePrintable.forEach(c => (allVisibleChecked ? next.delete(c.id) : next.set(c.id, c)));
+            return next;
+        });
+
+    // Planche A6 : les cartes dans l'ordre où elles ont été cochées, par feuilles de 4
+    const planche = Array.from(toPrint.values());
+    const feuilles: GiftCard[][] = [];
+    for (let i = 0; i < planche.length; i += 4) feuilles.push(planche.slice(i, i + 4));
 
     const owner = (card: GiftCard) =>
         card.beneficiary_name || card.buyer_name || (card.client ? `${card.client.prenom} ${card.client.nom}` : '');
@@ -195,7 +273,7 @@ export default function GiftCardsIndex() {
                 <h1>Cartes cadeaux</h1>
             </div>
 
-            <div className="gift-cards">
+            <div className="gift-cards" data-impression={printMode ?? undefined}>
                 <section className="gift-cards__panel gift-cards__create">
                     <h2>Générer une carte cadeau</h2>
 
@@ -310,6 +388,7 @@ export default function GiftCardsIndex() {
                         <p className="gift-cards__hint">Pour une réparation, réglez le devis avec le mode « Carte cadeau » dans son suivi des paiements.</p>
 
                         {detailError && <p className="gift-cards__error">{detailError}</p>}
+                        {pdfError && <p className="gift-cards__error">{pdfError}</p>}
 
                         <table className="gift-cards__table">
                             <thead>
@@ -332,9 +411,22 @@ export default function GiftCardsIndex() {
                         </table>
 
                         <div className="gift-cards__actions">
-                            <button type="button" className="gift-cards__btn gift-cards__btn--secondary" onClick={handlePrint}>
-                                Imprimer / PDF pour le mail
+                            <button type="button" className="gift-cards__btn gift-cards__btn--secondary" onClick={() => setPrintMode('a5')}>
+                                Imprimer
                             </button>
+                            <button
+                                type="button"
+                                className="gift-cards__btn gift-cards__btn--secondary"
+                                disabled={pdfJob !== null}
+                                onClick={() => setPdfJob({ format: 'a5', cards: [selected], filename: `carte-cadeau-${selected.code}` })}
+                            >
+                                {pdfJob?.format === 'a5' ? 'Création du PDF…' : 'Télécharger le PDF (mail)'}
+                            </button>
+                            {printable(selected) && (
+                                <button type="button" className="gift-cards__btn gift-cards__btn--secondary" onClick={() => toggleToPrint(selected)}>
+                                    {toPrint.has(selected.id) ? 'Retirer de la planche A6' : 'Ajouter à la planche A6'}
+                                </button>
+                            )}
                             {selected.status === 'active' && selected.balance === selected.initial_amount && (
                                 <button type="button" className="gift-cards__btn gift-cards__btn--danger" onClick={handleCancel}>
                                     Annuler la carte
@@ -359,6 +451,29 @@ export default function GiftCardsIndex() {
                             onChange={e => setSearch(e.target.value)}
                         />
                     </div>
+                    {toPrint.size > 0 && (
+                        <div className="gift-cards__print-bar">
+                            <p>
+                                <strong>{toPrint.size} carte{toPrint.size > 1 ? 's' : ''}</strong> à imprimer en A6
+                                {' '}· {feuilles.length} feuille{feuilles.length > 1 ? 's' : ''} A4, 4 cartes par feuille, à couper en croix
+                            </p>
+                            <button
+                                type="button"
+                                className="gift-cards__btn gift-cards__btn--primary"
+                                disabled={pdfJob !== null}
+                                onClick={() => setPdfJob({ format: 'a6', cards: planche, filename: `cartes-cadeaux-A6-${today()}` })}
+                            >
+                                {pdfJob?.format === 'a6' ? 'Création du PDF…' : 'Télécharger le PDF (A6)'}
+                            </button>
+                            <button type="button" className="gift-cards__btn gift-cards__btn--secondary" onClick={() => setPrintMode('a6')}>
+                                Imprimer en A6
+                            </button>
+                            <button type="button" className="gift-cards__btn gift-cards__btn--link" onClick={() => setToPrint(new Map())}>
+                                Tout décocher
+                            </button>
+                            {pdfError && <p className="gift-cards__error">{pdfError}</p>}
+                        </div>
+                    )}
                     {isLoading ? (
                         <p className="gift-cards__muted">Chargement…</p>
                     ) : cards.length === 0 ? (
@@ -366,11 +481,33 @@ export default function GiftCardsIndex() {
                     ) : (
                         <table className="gift-cards__table gift-cards__table--list">
                             <thead>
-                                <tr><th>Code</th><th>Émise le</th><th>Pour / par</th><th className="num">Montant</th><th className="num">Solde</th><th>Statut</th></tr>
+                                <tr>
+                                    <th className="gift-cards__check">
+                                        <input
+                                            type="checkbox"
+                                            checked={allVisibleChecked}
+                                            onChange={toggleAllVisible}
+                                            disabled={visiblePrintable.length === 0}
+                                            aria-label="Cocher toutes les cartes affichées pour l'impression A6"
+                                            title="Imprimer en A6"
+                                        />
+                                    </th>
+                                    <th>Code</th><th>Émise le</th><th>Pour / par</th><th className="num">Montant</th><th className="num">Solde</th><th>Statut</th>
+                                </tr>
                             </thead>
                             <tbody>
                                 {cards.map(card => (
                                     <tr key={card.id} onClick={() => openCard(card.id)} className={selected?.id === card.id ? 'is-selected' : ''}>
+                                        <td className="gift-cards__check" onClick={e => e.stopPropagation()}>
+                                            {printable(card) && (
+                                                <input
+                                                    type="checkbox"
+                                                    checked={toPrint.has(card.id)}
+                                                    onChange={() => toggleToPrint(card)}
+                                                    aria-label={`Imprimer la carte ${card.code} en A6`}
+                                                />
+                                            )}
+                                        </td>
                                         <td className="gift-cards__code-cell">{card.code}</td>
                                         <td>{dateFr(card.issued_at)}</td>
                                         <td>{owner(card)}</td>
@@ -383,6 +520,24 @@ export default function GiftCardsIndex() {
                         </table>
                     )}
                 </section>
+
+                {/* Cartes du PDF à télécharger, rendues hors écran le temps de le fabriquer */}
+                {pdfJob && (
+                    <div ref={pdfRef} className={`gift-cards-pdf gift-cards-pdf--${pdfJob.format}`} aria-hidden="true">
+                        {pdfJob.cards.map(card => <GiftCardVisual key={card.id} card={card} />)}
+                    </div>
+                )}
+
+                {/* Planche A6, rendue seulement le temps de l'impression (cachée à l'écran) */}
+                {printMode === 'a6' && (
+                    <div className="gift-cards-planche">
+                        {feuilles.map((feuille, i) => (
+                            <div key={i} className="gift-cards-planche__feuille">
+                                {feuille.map(card => <GiftCardVisual key={card.id} card={card} />)}
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </MainLayout>
     );

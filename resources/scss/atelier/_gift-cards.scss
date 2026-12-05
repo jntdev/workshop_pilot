@@ -279,9 +279,97 @@
     font-weight: 600;
   }
 
+  &__check {
+    width: 1.75rem;
+    text-align: center !important;
+
+    input {
+      width: 1rem;
+      height: 1rem;
+      margin: 0;
+      cursor: pointer;
+    }
+  }
+
+  // Cartes cochées pour la planche A6
+  &__print-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-sm;
+    margin-bottom: $spacing-sm;
+    padding: $spacing-sm;
+    background: $color-bg-light;
+    border-radius: 6px;
+
+    p {
+      flex: 1 1 240px;
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    .gift-cards__hint {
+      flex-basis: 100%;
+    }
+  }
+
 }
 
-// Impression : seule la carte (GiftCardVisual), en A5 paysage plein format (@page posée par la page au clic)
+// Planche A6 : rendue seulement pendant l'impression, jamais visible à l'écran
+@media screen {
+  .gift-cards-planche {
+    display: none;
+  }
+}
+
+// Cartes du PDF à télécharger (lib/giftCardPdf.ts) : rendues hors écran, à la moitié de leur taille à 300 dpi
+// (A5 : 2480 × 1748 px, A6 : 1754 × 1240 px), sans arrondi ni ombre
+.gift-cards-pdf {
+  position: fixed;
+  top: 0;
+  left: -100000px;
+  pointer-events: none;
+
+  .gift-card-visual {
+    max-width: none;
+    margin: 0;
+  }
+
+  .gift-card-visual__card {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  &--a5 {
+    .gift-card-visual {
+      width: 1240px;
+    }
+
+    .gift-card-visual__card {
+      height: 874px;
+    }
+  }
+
+  &--a6 {
+    .gift-card-visual {
+      width: 877px;
+    }
+
+    .gift-card-visual__card {
+      height: 620px;
+    }
+  }
+}
+
+@media print {
+  .gift-cards-pdf {
+    display: none !important;
+  }
+}
+
+// Impression, deux formats (data-impression posé par la page au clic, avec la règle @page qui va avec) :
+// - A5 paysage (par défaut) : la carte ouverte seule, plein format ;
+// - A6 : 4 cartes par feuille A4 paysage (297 × 210 mm), bord à bord, à couper en croix au milieu de la feuille.
 @media print {
   html:has(.gift-cards),
   body:has(.gift-cards) {
@@ -296,8 +384,9 @@
 
   body:has(.gift-cards) .layout > :not(.layout-main),
   body:has(.gift-cards) .page-header,
-  .gift-cards > :not(.gift-cards__detail),
-  .gift-cards__detail > :not(.gift-card-visual) {
+  .gift-cards:not([data-impression='a6']) > :not(.gift-cards__detail),
+  .gift-cards:not([data-impression='a6']) .gift-cards__detail > :not(.gift-card-visual),
+  .gift-cards[data-impression='a6'] > :not(.gift-cards-planche) {
     display: none !important;
   }
 
@@ -310,15 +399,43 @@
     border: none;
   }
 
-  .gift-cards .gift-card-visual {
+  .gift-cards__detail .gift-card-visual {
     width: 210mm;
     max-width: none;
     margin: 0;
   }
 
-  .gift-cards .gift-card-visual__card {
+  .gift-cards__detail .gift-card-visual__card {
     height: 147.5mm;
     break-inside: avoid;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  // Une feuille = une grille 2 × 2 de cartes A6 (148,5 × 105 mm). Hauteur rognée d'un rien
+  // pour qu'une feuille pleine ne déborde pas sur une page blanche.
+  .gift-cards-planche__feuille {
+    display: grid;
+    grid-template-columns: repeat(2, 148.5mm);
+    grid-template-rows: repeat(2, 104.9mm);
+    width: 297mm;
+    height: 209.8mm;
+    overflow: hidden;
+    break-after: page;
+
+    &:last-child {
+      break-after: auto;
+    }
+  }
+
+  .gift-cards-planche .gift-card-visual {
+    width: 148.5mm;
+    max-width: none;
+    margin: 0;
+  }
+
+  .gift-cards-planche .gift-card-visual__card {
+    height: 104.9mm;
     border-radius: 0;
     box-shadow: none;
   }
